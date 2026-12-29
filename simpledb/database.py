@@ -44,6 +44,36 @@ class Database:
 
         return self._edit(path, change)
 
+    def append(self, path: str, value) -> bool:
+        """Add to a list, creating it if needed. False if the value is already in it."""
+        def change(section, key):
+            items = section.setdefault(key, [])
+            if not isinstance(items, list):
+                raise TypeError(f"'{path}' is not a list")
+            if value in items:
+                return False
+            items.append(value)
+            return True
+
+        return self._edit(path, change)
+
+    def remove(self, path: str, value) -> bool:
+        """Take a value out of a list. False if it wasn't there."""
+        with self.lock:
+            items = self.get(path, _MISSING)
+            if items is _MISSING:
+                return False
+            if not isinstance(items, list):
+                raise TypeError(f"'{path}' is not a list")
+            if value not in items:
+                return False
+
+            def change(section, key):
+                section[key] = [item for item in section[key] if item != value]
+
+            self._edit(path, change)
+            return True
+
     def delete(self, path: str) -> bool:
         with self.lock:
             if not self.has(path):

@@ -4,9 +4,9 @@ A small storage library built on `shelve`, using dot paths.
 
 ## Install
 
-Add to `requirements.txt` (after tagging a `v0.1.0` release):
+Add to `requirements.txt`:
 
-    natisan-simpledb==0.1.0
+    natisan-simpledb>=0.2.0
 
 ## Use
 
@@ -26,10 +26,13 @@ db.get(f"{user_id}.stats", {})
 | `get(path, default=None)` | Reads a value or section | The value, or `default` |
 | `set(path, value)` | Writes, creating missing sections | `None` |
 | `add(path, amount=1)` | Adds to a number, starting from 0 | New total |
+| `append(path, value)` | Adds to a list, creating it if needed | `False` if already in it |
+| `remove(path, value)` | Takes a value out of a list | `False` if it wasn't there |
 | `has(path)` | Checks a path exists | `bool` |
 | `delete(path)` | Removes a value or section | `True` if it existed |
 
 ## Notes
 
 - Changing something returned by `get` does not save it. Use `set`.
+- `append` and `remove` raise `TypeError` if the path holds something other than a list.
 - The lock covers one running program only, not two sharing a file.
