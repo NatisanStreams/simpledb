@@ -6,7 +6,7 @@ A small storage library built on `shelve`, using dot paths.
 
 Add to `requirements.txt`:
 
-    natisan-simpledb>=0.2.0
+    natisan-simpledb>=0.3.0
 
 ## Use
 
@@ -28,6 +28,8 @@ db.get(f"{user_id}.stats", {})
 | `add(path, amount=1)` | Adds to a number, starting from 0 | New total |
 | `append(path, value)` | Adds to a list, creating it if needed | `False` if already in it |
 | `remove(path, value)` | Takes a value out of a list | `False` if it wasn't there |
+| `keys(path=None)` | Lists the names in a section, or every top-level key | A list |
+| `backup(destination)` | Copies the whole database, replacing the destination | `None` |
 | `has(path)` | Checks a path exists | `bool` |
 | `delete(path)` | Removes a value or section | `True` if it existed |
 

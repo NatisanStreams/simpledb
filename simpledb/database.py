@@ -31,6 +31,28 @@ class Database:
     def has(self, path: str) -> bool:
         return self.get(path, _MISSING) is not _MISSING
 
+    def keys(self, path: str | None = None) -> list[str]:
+        """Names inside a section, or every top-level key if no path is given."""
+        if path is None:
+            with self.lock, shelve.open(self.path) as db:
+                return list(db.keys())
+
+        value = self.get(path)
+        return list(value) if isinstance(value, dict) else []
+
+    def backup(self, destination: str):
+        """Save a copy of the whole database, replacing anything at destination."""
+        target = Database(destination)
+        if target.path == self.path:
+            raise ValueError("A database can't be backed up onto itself")
+
+        # read everything first, so only one lock is ever held at a time
+        with self.lock, shelve.open(self.path) as db:
+            data = dict(db)
+
+        with target.lock, shelve.open(target.path, "n") as copy:
+            copy.update(data)
+
     def set(self, path: str, value):
         def change(section, key):
             section[key] = value
